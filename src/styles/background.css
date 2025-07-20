@@ -1,0 +1,15 @@
+/* Background styles for the first page */
+.background-container {
+  @apply min-h-screen bg-cover bg-center bg-no-repeat;
+  background-image: url('/image-INDIA.jpg');
+}
+
+/* Add some overlay to make text readable */
+.background-overlay {
+  @apply min-h-screen bg-black bg-opacity-20 backdrop-blur-sm;
+}
+
+/* Ensure content is always readable */
+.background-content {
+  @apply relative z-10 text-white;
+}
