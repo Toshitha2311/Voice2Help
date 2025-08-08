@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Heart, Info, Users, Smartphone, User } from 'lucide-react';
+import { Heart, Info, Users, Smartphone, User, MapPin } from 'lucide-react';
 import FirebaseOtpLogin from './components/FirebaseOtpLogin';
 import VoiceInput from './components/VoiceInput';
 import SchemeCard from './components/SchemeCard';
@@ -30,6 +30,20 @@ export default function App() {
   const [showSavedSchemes, setShowSavedSchemes] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [stateFilter, setStateFilter] = useState<string>('All');
+
+  // Available states for filtering
+  const states = [
+    'All',
+    'Andhra Pradesh',
+    'Telangana',
+    'Kerala',
+    'Tamil Nadu',
+    'Karnataka',
+    'Gujarat',
+    'Maharashtra',
+    'West Bengal'
+  ];
 
   // Load saved schemes from localStorage on mount
   useEffect(() => {
@@ -69,7 +83,7 @@ export default function App() {
     setShowPopular(false);
 
     setTimeout(() => {
-      const matched = matchSchemes(text, language);
+      const matched = matchSchemes(text, language, stateFilter);
       setMatchedSchemes(matched);
 
       if (matched.length > 0) {
@@ -185,7 +199,7 @@ export default function App() {
     }
   };
 
-  const getUIText = (key: 'search' | 'viewPopular' | 'popularSchemes' | 'resultsFor' | 'matchingSchemes' | 'schemesFound' | 'noSchemes' | 'tryDifferent' | 'savedSchemes' | 'noSavedSchemes' | 'remove') => {
+  const getUIText = (key: 'search' | 'viewPopular' | 'popularSchemes' | 'resultsFor' | 'matchingSchemes' | 'schemesFound' | 'noSchemes' | 'tryDifferent' | 'savedSchemes' | 'noSavedSchemes' | 'remove' | 'selectState') => {
     switch (language) {
       case 'te-IN': // Telugu
         return {
@@ -199,7 +213,8 @@ export default function App() {
           tryDifferent: 'దయచేసి వేరే పదాలతో ప్రయత్నించండి',
           savedSchemes: 'సేవ్ చేసిన పథకాలు',
           noSavedSchemes: 'సేవ్ చేసిన పథకాలు లేవు',
-          remove: 'తొలగించు'
+          remove: 'తొలగించు',
+          selectState: 'రాష్ట్రం ఎంచుకోండి'
         }[key];
       case 'hi-IN': // Hindi
         return {
@@ -213,7 +228,8 @@ export default function App() {
           tryDifferent: 'कृपया अलग शब्दों के साथ प्रयास करें',
           savedSchemes: 'सहेजे गए योजनाएं',
           noSavedSchemes: 'कोई सहेजे गए योजना नहीं',
-          remove: 'हटाएं'
+          remove: 'हटाएं',
+          selectState: 'राज्य चुनें'
         }[key];
       case 'ta-IN': // Tamil
         return {
@@ -227,7 +243,8 @@ export default function App() {
           tryDifferent: 'வேறு சொற்களை முயற்சிக்கவும்',
           savedSchemes: 'சேமிக்கப்பட்ட திட்டங்கள்',
           noSavedSchemes: 'சேமிக்கப்பட்ட திட்டங்கள் இல்லை',
-          remove: 'அகற்று'
+          remove: 'அகற்று',
+          selectState: 'மாநிலத்தைத் தேர்ந்தெடுக்கவும்'
         }[key];
       case 'kn-IN': // Kannada
         return {
@@ -241,7 +258,8 @@ export default function App() {
           tryDifferent: 'ದಯವಿಟ್ಟು ವಿಭಿನ್ನ ಪದಗಳನ್ನು ಪ್ರಯತ್ನಿಸಿ',
           savedSchemes: 'ಉಳಿಸಿದ ಯೋಜನೆಗಳು',
           noSavedSchemes: 'ಯಾವುದೇ ಉಳಿಸಿದ ಯೋಜನೆಗಳಿಲ್ಲ',
-          remove: 'ತೆಗೆದುಹಾಕಿ'
+          remove: 'ತೆಗೆದುಹಾಕಿ',
+          selectState: 'ರಾಜ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ'
         }[key];
       case 'ml-IN': // Malayalam
         return {
@@ -255,7 +273,8 @@ export default function App() {
           tryDifferent: 'ദയവായി വ്യത്യസ്ത വാക്കുകൾ ഉപയോഗിക്കുക',
           savedSchemes: 'സംരക്ഷിച്ച സ്കീമുകൾ',
           noSavedSchemes: 'സംരക്ഷിച്ച സ്കീമുകൾ ഇല്ല',
-          remove: 'നീക്കം ചെയ്യുക'
+          remove: 'നീക്കം ചെയ്യുക',
+          selectState: 'സംസ്ഥാനം തിരഞ്ഞെടുക്കുക'
         }[key];
       case 'gu-IN': // Gujarati
         return {
@@ -269,7 +288,8 @@ export default function App() {
           tryDifferent: 'કૃપા કરીને અલગ શબ્દો વાપરો',
           savedSchemes: 'સાચવેલ યોજનાઓ',
           noSavedSchemes: 'કોઈ સાચવેલ યોજના નથી',
-          remove: 'દૂર કરો'
+          remove: 'દૂર કરો',
+          selectState: 'રાજ્ય પસંદ કરો'
         }[key];
       case 'bn-IN': // Bengali
         return {
@@ -283,7 +303,8 @@ export default function App() {
           tryDifferent: 'অনুগ্রহ করে বিভিন্ন শব্দ ব্যবহার করুন',
           savedSchemes: 'সংরক্ষিত স্কিম',
           noSavedSchemes: 'কোন সংরক্ষিত স্কিম নেই',
-          remove: 'অপসারণ'
+          remove: 'অপসারণ',
+          selectState: 'রাজ্য নির্বাচন করুন'
         }[key];
       case 'mr-IN': // Marathi
         return {
@@ -297,7 +318,8 @@ export default function App() {
           tryDifferent: 'कृपया वेगवेगळे शब्द वापरा',
           savedSchemes: 'जतन केलेली योजना',
           noSavedSchemes: 'जतन केलेली योजना नाही',
-          remove: 'काढून टाका'
+          remove: 'काढून टाका',
+          selectState: 'राज्य निवडा'
         }[key];
       default: // English
         return {
@@ -311,7 +333,8 @@ export default function App() {
           tryDifferent: 'Try using different words or phrases',
           savedSchemes: 'Saved Schemes',
           noSavedSchemes: 'No saved schemes yet',
-          remove: 'Remove'
+          remove: 'Remove',
+          selectState: 'Select State'
         }[key];
     }
   };
@@ -338,14 +361,14 @@ export default function App() {
     setShowPopular(false);
 
     setTimeout(() => {
-      const matches = matchSchemes(searchText, language);
+      const matches = matchSchemes(searchText, language, stateFilter);
       setMatchedSchemes(matches);
       setIsLoading(false);
     }, 500);
   };
 
   const resetToPopular = () => {
-    setMatchedSchemes(getPopularSchemes());
+    setMatchedSchemes(getPopularSchemes(stateFilter));
     setSearchText('');
     setShowPopular(true);
   };
@@ -366,15 +389,47 @@ export default function App() {
 
   // Filter schemes by category type (State/Central/Other/All)
   const getFilteredSchemes = () => {
-    if (categoryFilter === 'All') return matchedSchemes;
-    return matchedSchemes.filter(s => (s as any).categoryType === categoryFilter);
+    let filtered = matchedSchemes;
+    
+    // First filter by category
+    if (categoryFilter !== 'All') {
+      filtered = filtered.filter(s => (s as any).categoryType === categoryFilter);
+    }
+    
+    // Then filter by state if not 'All'
+    if (stateFilter !== 'All') {
+      filtered = filtered.filter(s => 
+        s.applicableStates.includes('All') || 
+        s.applicableStates.includes(stateFilter)
+      );
+    }
+    
+    return filtered;
   };
 
   // For carousel, pick 3 schemes for side-by-side display
   const getCarouselSchemes = () => {
-    if (matchedSchemes.length <= 3) return matchedSchemes;
+    const filtered = getFilteredSchemes();
+    if (filtered.length <= 3) return filtered;
     const start = carouselIndex;
-    return [0, 1, 2].map(i => matchedSchemes[(start + i) % matchedSchemes.length]);
+    return [0, 1, 2].map(i => filtered[(start + i) % filtered.length]);
+  };
+
+  // Handle state filter change
+  const handleStateChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const newState = e.target.value;
+    setStateFilter(newState);
+    
+    if (showPopular) {
+      setMatchedSchemes(getPopularSchemes(newState));
+    } else if (searchText) {
+      setIsLoading(true);
+      setTimeout(() => {
+        const matches = matchSchemes(searchText, language, newState);
+        setMatchedSchemes(matches);
+        setIsLoading(false);
+      }, 500);
+    }
   };
 
   if (!isLoggedIn) {
@@ -389,31 +444,33 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-cover bg-center" style={{ backgroundImage: "url('/images/INDIA.jpg')" }}>
-      <header className="bg-white shadow-sm border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-                <Heart className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">{welcomeText.title}</h1>
-                <p className="text-sm text-gray-600">{welcomeText.subtitle}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <LanguageSelector currentLanguage={language} onLanguageChange={setLanguage} />
-              <button
-                onClick={() => setShowProfile(!showProfile)}
-                className="flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
-              >
-                <User className="w-5 h-5 text-gray-600" />
-                <span className="hidden sm:inline text-sm text-gray-700">{user?.name}</span>
-              </button>
-            </div>
-          </div>
+     <header className="bg-white shadow-sm border-b border-gray-200">
+  <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-1">
+        <img 
+          src="/images/logo.png" 
+          alt="Voice to Help Logo" 
+          className="w-16 h-16 object-contain"
+        />
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">{welcomeText.title}</h1>
+          <p className="text-sm text-gray-600">{welcomeText.subtitle}</p>
         </div>
-      </header>
+      </div>
+      <div className="flex items-center gap-4">
+        <LanguageSelector currentLanguage={language} onLanguageChange={setLanguage} />
+        <button
+          onClick={() => setShowProfile(!showProfile)}
+          className="flex items-center gap-2 px-3 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+        >
+          <User className="w-5 h-5 text-gray-600" />
+          <span className="hidden sm:inline text-sm text-gray-700">{user?.name}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
         <div className="flex-1">
@@ -479,6 +536,18 @@ export default function App() {
                   : getUIText('matchingSchemes')}
               </h2>
               <div className="flex gap-3 items-center">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-5 h-5 text-gray-500" />
+                  <select
+                    className="border rounded px-2 py-1 text-sm"
+                    value={stateFilter}
+                    onChange={handleStateChange}
+                  >
+                    {states.map(state => (
+                      <option key={state} value={state}>{state}</option>
+                    ))}
+                  </select>
+                </div>
                 <select
                   className="border rounded px-2 py-1 text-sm"
                   value={categoryFilter}
@@ -498,7 +567,7 @@ export default function App() {
               </div>
               {matchedSchemes.length > 0 && (
                 <div className="text-sm text-gray-600">
-                  {matchedSchemes.length} {getUIText('schemesFound')}
+                  {getFilteredSchemes().length} {getUIText('schemesFound')}
                 </div>
               )}
             </div>
@@ -534,7 +603,7 @@ export default function App() {
               </div>
             )}
 
-            {!isLoading && !showPopular && matchedSchemes.length === 0 && searchText && (
+            {!isLoading && !showPopular && getFilteredSchemes().length === 0 && searchText && (
               <div className="text-center py-12 bg-gray-50 rounded-lg">
                 <Info className="w-12 h-12 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-lg font-medium text-gray-900 mb-2">
@@ -703,4 +772,4 @@ export default function App() {
       </footer>
     </div>
   );
-}
+} 
